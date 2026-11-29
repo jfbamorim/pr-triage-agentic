@@ -88,9 +88,16 @@ def test_middle_band_department_head_can_reject_even_when_the_policy_permits():
     assert authorize(Action.REJECT_PR, ctx(3000)).code == "policy_unclear"
 
 
-def test_middle_band_rejects_when_policy_blocks():
+def test_middle_band_never_rejects_on_the_models_verdict_alone():
     verdict = authorize(Action.REJECT_PR, ctx(3000, policy_verdict=PolicyVerdict.BLOCKS))
-    assert verdict.allowed and verdict.code == "policy_blocks"
+    assert not verdict.allowed and verdict.code == "policy_unclear"
+
+
+def test_middle_band_rejects_when_policy_blocks_and_the_department_head_decides_so():
+    verdict = authorize(
+        Action.REJECT_PR, ctx(3000, policy_verdict=PolicyVerdict.BLOCKS, approval=head(Action.REJECT_PR))
+    )
+    assert verdict.allowed and verdict.code == "human_approved"
 
 
 def test_middle_band_refuses_approval_when_policy_blocks():
@@ -160,6 +167,13 @@ def test_approval_for_another_decision_is_refused():
 def test_expired_approval_is_refused():
     expired = approval(expires_at=NOW - timedelta(minutes=1))
     assert authorize(Action.APPROVE_PR, ctx(14000, approval=expired)).code == "approval_expired"
+
+
+def test_an_approval_dated_in_the_future_is_refused():
+    future = approval(granted_at=NOW + timedelta(minutes=1))
+    assert authorize(Action.APPROVE_PR, ctx(14000, approval=future, validation=validation())).code == "approval_in_future"
+    late = validation(granted_at=NOW + timedelta(minutes=1))
+    assert authorize(Action.APPROVE_PR, ctx(14000, approval=approval(), validation=late)).code == "approval_in_future"
 
 
 def test_proposer_cannot_approve_own_proposal():

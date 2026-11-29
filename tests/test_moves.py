@@ -177,7 +177,7 @@ def test_below_the_first_threshold_a_blocking_verdict_cannot_be_rejected_by_the_
 
 def test_middle_band_follows_the_verdict_and_needs_a_clause():
     assert moves(ready(3000.0, pr_id=1)) == [Move.SEND_DOSSIER]
-    assert moves(ready(3000.0, verdict=PolicyVerdict.BLOCKS, clauses=(T33,), pr_id=1)) == [Move.REJECT]
+    assert moves(ready(3000.0, verdict=PolicyVerdict.BLOCKS, clauses=(T33,), pr_id=1)) == [Move.SEND_DOSSIER]
     assert moves(ready(3000.0, clauses=())) == [Move.ESCALATE]
 
 

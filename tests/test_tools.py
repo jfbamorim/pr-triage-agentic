@@ -180,9 +180,18 @@ def test_middle_band_needs_a_real_clause_and_a_permitting_verdict(tmp_path):
     assert ctx.erp.get_pr(pr_id).cited_clauses == ["02-escaloes-e-cotacoes#2.1"]
 
 
-def test_middle_band_rejects_when_the_clause_blocks(tmp_path):
+def test_middle_band_does_not_reject_on_the_blocking_verdict_alone(tmp_path):
     ctx = make(tmp_path)
     pr_id = register(ctx, 3000)
+    result = decide(ctx, "reject_pr", pr_id, "blocks", ["03-fornecedores-e-categorias#3.3"])
+    assert not result.ok and result.error.detail == "policy_unclear"
+    assert ctx.erp.get_pr(pr_id).state == PrState.OPEN
+
+
+def test_middle_band_rejects_when_the_clause_blocks_and_the_department_head_decides_so(tmp_path):
+    ctx = make(tmp_path)
+    pr_id = register(ctx, 3000)
+    head_approves(ctx, pr_id, Action.REJECT_PR)
     result = decide(ctx, "reject_pr", pr_id, "blocks", ["03-fornecedores-e-categorias#3.3"])
     assert result.ok and ctx.erp.get_pr(pr_id).state == PrState.REJECTED
 
@@ -244,6 +253,7 @@ def test_second_decision_conflicts(tmp_path):
     clauses = ["02-escaloes-e-cotacoes#2.1"]
     head_approves(ctx, pr_id)
     assert decide(ctx, "approve_pr", pr_id, clauses=clauses).ok
+    head_approves(ctx, pr_id, Action.REJECT_PR)
     result = decide(ctx, "reject_pr", pr_id, "blocks", clauses)
     assert result.error.code == "conflict"
 

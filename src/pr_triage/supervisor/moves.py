@@ -72,7 +72,9 @@ def _decision_moves(
         return [] if state.referred else [Move.REFER_CONTROLLING]
     if quotes_short(state):
         return [Move.ASK_USER]
-    if band == Band.HUMAN_ACTION or (band == Band.POLICY_TO_BE_VERIFIED and verdict == PolicyVerdict.PERMITS):
+    if band == Band.HUMAN_ACTION or (
+        band == Band.POLICY_TO_BE_VERIFIED and verdict in (PolicyVerdict.PERMITS, PolicyVerdict.BLOCKS)
+    ):
         if not state.dossier_sent:
             if _allowed(Action.SEND_DOSSIER_EMAIL, state, approval, now):
                 return [Move.SEND_DOSSIER]
@@ -89,10 +91,10 @@ def _decision_moves(
         if state.investigation.questions_for_user:
             return [Move.ASK_USER]
         return [Move.ESCALATE]
-    action = Action.APPROVE_PR if verdict == PolicyVerdict.PERMITS else Action.REJECT_PR
-    if not _allowed(action, state, approval, now, validation):
-        return [Move.ESCALATE]
-    return [Move.APPROVE if action == Action.APPROVE_PR else Move.REJECT]
+    if band == Band.NO_BLOCKERS and verdict == PolicyVerdict.PERMITS:
+        if _allowed(Action.APPROVE_PR, state, approval, now, validation):
+            return [Move.APPROVE]
+    return [Move.ESCALATE]
 
 
 def allowed_moves(

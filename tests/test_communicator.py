@@ -13,8 +13,9 @@ from pr_triage.agents.communicator import (
     numbers_in,
     write_email,
 )
+from pr_triage.authz import Action
 from pr_triage.domain.schemas import Evidence
-from test_tools import decide, make, register
+from test_tools import decide, head_approves, make, register
 
 T1 = "02-escaloes-e-cotacoes#2.1"
 T33 = "03-fornecedores-e-categorias#3.3"
@@ -116,6 +117,7 @@ def test_the_text_must_agree_with_the_decision(tmp_path):
 def test_a_rejection_email_must_say_so(tmp_path):
     ctx = make(tmp_path)
     pr_id = register(ctx, 3000)
+    head_approves(ctx, pr_id, Action.REJECT_PR)
     decide(ctx, "reject_pr", pr_id, "blocks", [T33])
     brief = brief_for(ctx, pr_id)
     assert brief.decision == "rejected"

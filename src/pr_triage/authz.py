@@ -74,6 +74,8 @@ def _check_human_approval(action: Action, ctx: AuthContext, role: str) -> Verdic
         return _deny("approval_other_decision", "The human decided something different from this action.")
     if approval.approver == ctx.proposed_by:
         return _deny("same_person", "The proposer cannot approve their own proposal.")
+    if approval.granted_at > ctx.now:
+        return _deny("approval_in_future", "The human approval is dated in the future.")
     if approval.expires_at <= ctx.now:
         return _deny("approval_expired", "The human approval has expired.")
     if ctx.value_eur is None or ctx.value_eur > approval.approved_value_eur:
@@ -95,6 +97,8 @@ def _check_validation(approval: HumanApproval, ctx: AuthContext) -> Verdict:
         return _deny("wrong_role", "The validation must come from Purchasing.")
     if validation.approver in (ctx.proposed_by, approval.approver):
         return _deny("same_person", "The validation must come from a different person.")
+    if validation.granted_at > ctx.now:
+        return _deny("approval_in_future", "The Purchasing validation is dated in the future.")
     if validation.expires_at <= ctx.now:
         return _deny("approval_expired", "The Purchasing validation has expired.")
     if ctx.value_eur is None or ctx.value_eur > validation.approved_value_eur:
@@ -123,8 +127,6 @@ def _check_decision(action: Action, ctx: AuthContext) -> Verdict:
         if ctx.policy_verdict != PolicyVerdict.PERMITS:
             return _deny("policy_unclear", "The policy verdict does not support this action.")
         return _check_human_approval(action, ctx, "department_head")
-    if ctx.policy_verdict == PolicyVerdict.BLOCKS:
-        return _allow("policy_blocks", "The cited clauses do not permit it.")
     if ctx.approval is not None and ctx.approval.decision == Action.REJECT_PR:
         return _check_human_approval(action, ctx, "department_head")
     return _deny("policy_unclear", "The policy verdict does not support this action.")

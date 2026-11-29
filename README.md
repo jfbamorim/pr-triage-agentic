@@ -12,7 +12,7 @@ Projeto final do curso *Agentic AI: Da Arquitetura à Implementação* (EDIT, Cu
 uv sync
 cp .env.example .env                       # preencher OPENAI_API_KEY (a chave só existe aqui)
 uv run python scripts/agentic.py init      # ERP de demonstração (dados sintéticos) e índice da política (embeddings)
-uv run pytest -q                           # 296 testes, sem chave e sem rede
+uv run pytest -q                           # 299 testes, sem chave e sem rede
 ```
 
 Uma corrida (usa o modelo real e o servidor MCP, lançado automaticamente por stdio):
@@ -41,7 +41,7 @@ O servidor MCP também corre à parte (`uv run python -m pr_triage.toolserver --
 
 ```bash
 uv sync
-uv run pytest -q                      # 296 testes
+uv run pytest -q                      # 299 testes
 uv run python eval/run_cases.py       # 19 casos de ponta a ponta com modelos simulados: espera-se 19/19
 ```
 
@@ -152,13 +152,13 @@ No perfil `readonly` as ferramentas que movem dinheiro ou enviam emails nem apar
 | Valor | Quem decide |
 |---|---|
 | Menos de 1 000 € | O agente aprova, se não houver bloqueios |
-| 1 000 a 5 000 € | Só a chefia aprova (cláusula 2.2): o agente investiga, verifica cotações e orçamento, cita as cláusulas, e envia o dossier ao responsável do departamento. Rejeita sozinho se as cláusulas bloquearem; a chefia também pode rejeitar. Exige cotações de fornecedores distintos, salvo contrato-quadro em vigor: 2 cotações, ou 1 se o pedido é urgente **e** o responsável do departamento justificou a urgência por escrito (registada no ERP, só por quem tem esse papel) |
+| 1 000 a 5 000 € | Só a chefia aprova (cláusula 2.2): o agente investiga, verifica cotações e orçamento, cita as cláusulas, e envia o dossier ao responsável do departamento. Se as cláusulas bloquearem, o dossier segue com essa proposta e é a chefia que rejeita; o agente não rejeita sozinho. Exige cotações de fornecedores distintos, salvo contrato-quadro em vigor: 2 cotações, ou 1 se o pedido é urgente **e** o responsável do departamento justificou a urgência por escrito (registada no ERP, só por quem tem esse papel) |
 | Mais de 5 000 € | O agente não decide. Envia o dossier à direção, e só aprova com duas pessoas distintas: a aprovação da direção e a validação de Compras. Rejeitar só precisa da direção |
 | Orçamento do centro de custo insuficiente | Qualquer valor: o agente não aprova nem rejeita; encaminha o pedido para o controlo de gestão por email (cláusula 1.3), e a requisição fica em aberto |
 
 Cada aprovação humana tem de ser de outra pessoa que não o proponente, do mesmo pedido e da mesma decisão, do papel certo (direção ou Compras), dentro do prazo e sem o valor ter subido.
 
-**Escalão intermédio.** A cláusula 2.2 pede a aprovação do responsável do departamento nos pedidos de 1 000 a 5 000 €, e o código aplica-a: o agente nunca aprova neste escalão sem uma aprovação da chefia no ERP (papel `department_head`, pessoa diferente de quem propõe, dentro da validade e para um valor não superior ao aprovado). Rejeitar quando as cláusulas bloqueiam não compromete orçamento, por isso continua a ser do agente. A justificação de urgência (cláusula 2.4) só reduz o número de cotações; não substitui a aprovação. Uma aprovação dada por um papel errado, por exemplo a direção neste escalão, é recusada e o pedido escala. Tudo é revalidado sempre que a corrida é retomada.
+**Escalão intermédio.** A cláusula 2.2 pede a aprovação do responsável do departamento nos pedidos de 1 000 a 5 000 €, e o código aplica-a: o agente nunca aprova neste escalão sem uma aprovação da chefia no ERP (papel `department_head`, pessoa diferente de quem propõe, dentro da validade e para um valor não superior ao aprovado). Rejeitar também é decisão da chefia: um "bloqueia" do modelo, sozinho, não basta para o agente rejeitar (o modelo propõe, o código não lhe dá essa decisão). A justificação de urgência (cláusula 2.4) só reduz o número de cotações; não substitui a aprovação. Uma aprovação dada por um papel errado, por exemplo a direção neste escalão, é recusada e o pedido escala. Tudo é revalidado sempre que a corrida é retomada.
 
 ## Decisões de desenho
 
@@ -205,7 +205,7 @@ Guarda uma só coisa, por requerente: o centro de custo que usou e viu aprovado,
 | Marco 2 | `marco2-on-call` (250 testes) | Factos do ERP em código, memória por requerente com origem, validade e correção |
 | Marco 3 | `marco3-response-center` (296 testes) | Aprovações por papel, correção de pedidos registados, encaminhamento por falta de orçamento, verificação de todos os campos, perfis do MCP, interface em chat, avaliação comparada |
 
-As etiquetas `v2-agentes`, `v2-agentes-factos` e `v2-memoria` são pontos intermédios dentro destes marcos.
+As etiquetas `v2-agentes`, `v2-agentes-factos` e `v2-memoria` são pontos intermédios dentro destes marcos. Depois do marco 3 há uma revisão final (299 testes): o agente deixa de rejeitar sozinho com base só no veredicto do modelo, e uma aprovação com data futura é recusada.
 
 O baseline só consegue dizer "pronto", "faltam dados", "rejeitado" ou "ação manual", sobre o texto. Não consulta orçamentos, contratos, cotações nem fornecedores, e não executa nada. As corridas reais que guiaram o desenho, com os problemas que revelaram e as correções, estão em `docs/execucoes/`:
 
@@ -260,7 +260,7 @@ O relatório completo, caso a caso, está em `docs/casos-e-resultados.md` (gerad
 ## Limitações
 
 - O texto livre do modelo (resumo da investigação, corpo do email) pode contradizer os factos. As verificações e o veredicto são os que decidem, e os emails passam por validação de números, nomes e cláusulas, mas uma afirmação falsa com nomes legítimos pode passar.
-- A variabilidade do modelo continua: os validadores com tentativas adicionais limitam-na, não a eliminam. Em geral, quando falha, o sistema falha para o lado seguro (pergunta ou escala). A exceção é um "bloqueia" errado do Investigador: o agente rejeita sozinho quando a política bloqueia. Observei-o uma vez, na urgência: o modelo ignorou a justificação da chefia e aplicou a regra das duas cotações. Reforcei a evidência e as instruções, e depois disso o modelo acertou em 2 de 2 corridas reais, uma amostra pequena.
+- A variabilidade do modelo continua: os validadores com tentativas adicionais limitam-na, não a eliminam. Em geral, quando falha, o sistema falha para o lado seguro (pergunta ou escala). Um "bloqueia" errado do Investigador já não leva a uma rejeição sem humano: no escalão intermédio o dossier segue para a chefia com essa proposta, e abaixo de 1 000 € o agente não rejeita. Antes desta correção observei-o uma vez, na urgência: o modelo ignorou a justificação da chefia e aplicou a regra das duas cotações. Reforcei a evidência e as instruções (2 de 2 corridas reais, uma amostra pequena) e depois fechei o caminho: a correção foi validada nos testes e nos 19 cenários simulados, não repeti as corridas reais.
 - A triagem do Curso 1 exige a quantidade nos serviços, e não encontra evidência de política para pedidos de consultoria (o Investigador compensa pesquisando a política por si). Mantive-a com as adaptações mínimas à integração (ver `git diff v1-curso1 -- src/pr_triage/workflow.py`), para o baseline ser comparável.
 - A cláusula 8.1 (limiar jurídico de 4 000 € a partir de setembro de 2026) é aplicada pelo modelo na interpretação, não por regra em código.
 - Um limite de 8 chamadas a tools por investigação (`step_limit`) escala o pedido em vez de o repetir; observei-o 1 vez em 24 corridas reais.
@@ -283,7 +283,7 @@ src/pr_triage/
   memory/                memória por requerente
 data/policies/           documentos de política (cláusulas com ids estáveis)
 docs/execucoes/          corridas reais usadas como evidência
-tests/                   296 testes
+tests/                   299 testes
 eval/                    casos de ponta a ponta, runner e relatório
 ```
 
