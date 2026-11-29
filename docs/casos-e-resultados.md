@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|
 | E1 | baseline | v1-curso1 | 8a8097b | gpt-4.1-mini (OPENAI_MODEL / OPENAI_AGENT_MODEL por omissão) | 2026-11-24T21:48:46+00:00 |
 | E2 | simulated | 051d9b9 | n/d | modelos simulados (sem LLM) | 2026-11-24T21:22:37+00:00 |
-| E3 | simulated | v3 | n/d | modelos simulados (sem LLM) | 2026-11-24T21:22:59+00:00 |
+| E3 | simulated | final | f393c09 | modelos simulados (sem LLM) | 2026-11-29T13:38:29+00:00 |
 | E4 | real | v3 | n/d | gpt-4.1-mini (OPENAI_MODEL / OPENAI_AGENT_MODEL por omissão) | 2026-11-24T21:31:47+00:00 |
 
 ## Resultado por caso

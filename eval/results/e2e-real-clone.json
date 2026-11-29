@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "version": "clone",
+    "mode": "real",
+    "date": "2026-11-29T11:22:31+00:00",
+    "model": "gpt-4.1-mini (OPENAI_MODEL / OPENAI_AGENT_MODEL por omissão)",
+    "commit": "02fbc32"
+  },
+  "results": [
+    {
+      "id": "auto-600",
+      "group": "fluxo",
+      "attempt": 1,
+      "note": "Abaixo de 1 000 €: o agente decide sozinho.",
+      "seen": {
+        "status": "done",
+        "pr_state": "approved",
+        "pr_value": 600.0,
+        "actions": {
+          "register_pr": 1,
+          "approve_pr": 1,
+          "send_email": 1
+        },
+        "emails": [
+          [
+            "decision",
+            "ana.silva@exemplo.pt"
+          ]
+        ],
+        "committed_delta": 600.0,
+        "steps": [
+          "triage",
+          "register",
+          "investigate",
+          "approve",
+          "verify",
+          "send_decision_email"
+        ],
+        "message": "Request 1 approved; the requester was notified."
+      },
+      "failures": [],
+      "passed": true
+    },
+    {
+      "id": "contrato-quadro-chefia",
+      "group": "fluxo",
+      "attempt": 1,
+      "note": "Com contrato-quadro não são precisas cotações; entre 1 000 e 5 000 € aprova a chefia.",
+      "seen": {
+        "status": "done",
+        "pr_state": "approved",
+        "pr_value": 1445.0,
+        "actions": {
+          "register_pr": 1,
+          "send_email": 2,
+          "record_human_approval": 1,
+          "approve_pr": 1
+        },
+        "emails": [
+          [
+            "dossier",
+            "joao.ferreira@exemplo.pt"
+          ],
+          [
+            "decision",
+            "ana.silva@exemplo.pt"
+          ]
+        ],
+        "committed_delta": 1445.0,
+        "steps": [
+          "triage",
+          "register",
+          "investigate",
+          "send_dossier",
+          "approve",
+          "verify",
+          "send_decision_email"
+        ],
+        "message": "Request 1 approved; the requester was notified."
+      },
+      "failures": [],
+      "passed": true
+    }
+  ]
+}
