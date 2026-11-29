@@ -216,7 +216,8 @@ def test_a_department_head_justification_lets_one_quote_be_enough(tmp_path):
 
     facts = facts_for(tmp_path, urgent, setup=setup)
     assert facts.quotes_required == 1 and not facts.urgency_unjustified and not facts.quotes_short
-    assert "joao.ferreira@exemplo.pt" in facts.check(CheckName.QUOTES).evidence
+    evidence = facts.check(CheckName.QUOTES).evidence
+    assert "joao.ferreira@exemplo.pt" in evidence and "basta 1 cotação" in evidence
 
 
 def test_only_a_department_head_can_record_an_urgency_justification(tmp_path):
