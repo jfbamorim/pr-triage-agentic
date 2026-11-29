@@ -191,6 +191,14 @@ def test_a_framework_contract_dispenses_the_quotes(tmp_path):
     assert facts.quotes_required == 0 and check(facts, CheckName.QUOTES) == CheckResult.OK
 
 
+def test_the_missing_justification_is_not_flagged_once_two_quotes_are_registered(tmp_path):
+    urgent = consulting(is_urgent=True, estimated_value_eur=2000.0)
+    facts = facts_for(tmp_path, urgent, setup=lambda ctx: registered(ctx, urgent, "S02", "S07"))
+    check = facts.check(CheckName.QUOTES)
+    assert check.result == CheckResult.OK and not facts.quotes_short
+    assert "justificação" not in check.evidence
+
+
 def test_an_urgent_request_without_a_written_justification_still_needs_two_quotes(tmp_path):
     urgent = consulting(is_urgent=True, estimated_value_eur=2000.0)
     facts = facts_for(tmp_path, urgent, setup=lambda ctx: registered(ctx, urgent, "S02"))

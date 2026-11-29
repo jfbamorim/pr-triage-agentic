@@ -254,7 +254,7 @@ def gather_facts(
             evidence = f"{facts.quotes_found} cotações de fornecedores distintos, a política exige {required}."
             if justification:
                 evidence += f" Urgência justificada por escrito por {justification['by']} (cláusula 2.4)."
-            elif facts.urgency_unjustified:
+            elif facts.urgency_unjustified and result == CheckResult.PROBLEM:
                 evidence += " O pedido é urgente, mas falta a justificação escrita do responsável do departamento (cláusula 2.4)."
             facts.checks.append(Check(name=CheckName.QUOTES, result=result, evidence=evidence))
     return facts
