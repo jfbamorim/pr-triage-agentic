@@ -143,6 +143,16 @@ def test_a_request_that_changed_after_a_decision_or_a_dossier_is_escalated():
     assert moves(ready(800.0, registered_request=old, referred=True)) == [Move.ESCALATE]
 
 
+def test_a_change_that_keeps_the_same_value_is_still_escalated_after_a_dossier_or_a_decision():
+    same = ready(3000.0, pr_id=1, dossier_sent=True)
+    assert moves(same) != [Move.ESCALATE]
+    for changes in ({"item": "outra coisa"}, {"quantity": same.request.quantity + 1}, {"cost_center": "CC-OUTRO"}):
+        old = same.request.model_copy(update=changes)
+        assert old.estimated_value_eur == same.request.estimated_value_eur
+        assert moves(ready(3000.0, registered_request=old, pr_id=1, dossier_sent=True)) == [Move.ESCALATE]
+        assert moves(ready(3000.0, registered_request=old, pr_id=1, decision="approved")) == [Move.ESCALATE]
+
+
 def test_missing_quotes_pause_the_run_before_any_decision():
     short = ready(3000.0)
     short.investigation.quotes_required, short.investigation.quotes_found = 2, 1

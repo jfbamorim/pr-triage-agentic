@@ -12,7 +12,7 @@ Projeto final do curso *Agentic AI: Da Arquitetura à Implementação* (EDIT, Cu
 uv sync
 cp .env.example .env                       # preencher OPENAI_API_KEY (a chave só existe aqui)
 uv run python scripts/agentic.py init      # ERP de demonstração (dados sintéticos) e índice da política (embeddings)
-uv run pytest -q                           # 299 testes, sem chave e sem rede
+uv run pytest -q                           # 300 testes, sem chave e sem rede
 ```
 
 Uma corrida (usa o modelo real e o servidor MCP, lançado automaticamente por stdio):
@@ -41,7 +41,7 @@ O servidor MCP também corre à parte (`uv run python -m pr_triage.toolserver --
 
 ```bash
 uv sync
-uv run pytest -q                      # 299 testes
+uv run pytest -q                      # 300 testes
 uv run python eval/run_cases.py       # 19 casos de ponta a ponta com modelos simulados: espera-se 19/19
 ```
 
@@ -205,7 +205,7 @@ Guarda uma só coisa, por requerente: o centro de custo que usou e viu aprovado,
 | Marco 2 | `marco2-on-call` (250 testes) | Factos do ERP em código, memória por requerente com origem, validade e correção |
 | Marco 3 | `marco3-response-center` (296 testes) | Aprovações por papel, correção de pedidos registados, encaminhamento por falta de orçamento, verificação de todos os campos, perfis do MCP, interface em chat, avaliação comparada |
 
-As etiquetas `v2-agentes`, `v2-agentes-factos` e `v2-memoria` são pontos intermédios dentro destes marcos. Depois do marco 3 há uma revisão final (299 testes): o agente deixa de rejeitar sozinho com base só no veredicto do modelo, e uma aprovação com data futura é recusada.
+As etiquetas `v2-agentes`, `v2-agentes-factos` e `v2-memoria` são pontos intermédios dentro destes marcos. Depois do marco 3 há uma revisão final (300 testes): o agente deixa de rejeitar sozinho com base só no veredicto do modelo, e uma aprovação com data futura é recusada.
 
 O baseline só consegue dizer "pronto", "faltam dados", "rejeitado" ou "ação manual", sobre o texto. Não consulta orçamentos, contratos, cotações nem fornecedores, e não executa nada. As corridas reais que guiaram o desenho, com os problemas que revelaram e as correções, estão em `docs/execucoes/`:
 
@@ -283,7 +283,7 @@ src/pr_triage/
   memory/                memória por requerente
 data/policies/           documentos de política (cláusulas com ids estáveis)
 docs/execucoes/          corridas reais usadas como evidência
-tests/                   299 testes
+tests/                   300 testes
 eval/                    casos de ponta a ponta, runner e relatório
 ```
 
