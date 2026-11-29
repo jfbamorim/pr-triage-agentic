@@ -8,6 +8,7 @@ from openai import OpenAI
 from pr_triage.erp import ErpStore, create_demo_erp
 from pr_triage.supervisor.live import live_orchestrator
 from pr_triage.memory import InvalidMemory, MemoryStore
+from pr_triage.rag.index import build_index, get_collection
 from pr_triage.supervisor.actions import record_human_decision, record_quote, record_urgency_justification
 from pr_triage.supervisor.state import RunState
 from pr_triage.toolserver.client import McpToolPort
@@ -22,6 +23,16 @@ APPROVERS = {
     "purchasing": "pedro.alves@exemplo.pt",
     "head": "joao.ferreira@exemplo.pt",
 }
+
+
+def init_policy_index(reindex: bool) -> None:
+    if not os.getenv("OPENAI_API_KEY"):
+        print("Sem OPENAI_API_KEY: índice da política não construído (só funciona o guia A, sem chave).")
+        return
+    if not reindex and get_collection().count():
+        print("Índice da política já existe (use --reindex para o reconstruir).")
+        return
+    print(f"Índice da política construído: {build_index(OpenAI())} chunks.")
 
 
 def show(state: RunState, erp: ErpStore) -> None:
@@ -72,7 +83,8 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--no-mcp", action="store_true", help="chama as tools diretamente, sem servidor MCP")
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("init")
+    init = sub.add_parser("init", help="cria o ERP de demonstração e o índice da política")
+    init.add_argument("--reindex", action="store_true", help="reconstrói o índice mesmo que já exista")
     run = sub.add_parser("run")
     run.add_argument("text")
     run.add_argument("--as", dest="email", default="ana.silva@exemplo.pt")
@@ -101,7 +113,8 @@ def main() -> None:
 
     if args.command == "init":
         create_demo_erp(ERP_PATH)
-        print("ERP de demonstração criado em", ERP_PATH)
+        print("ERP de demonstração (re)criado em", ERP_PATH)
+        init_policy_index(args.reindex)
         return
 
     erp = ErpStore(ERP_PATH)

@@ -11,8 +11,7 @@ Projeto final do curso *Agentic AI: Da Arquitetura à Implementação* (EDIT, Cu
 ```
 uv sync
 cp .env.example .env                       # preencher OPENAI_API_KEY (a chave só existe aqui)
-uv run python scripts/build_index.py       # índice da política (embeddings)
-uv run python scripts/agentic.py init      # ERP de demonstração, dados sintéticos
+uv run python scripts/agentic.py init      # ERP de demonstração (dados sintéticos) e índice da política (embeddings)
 uv run pytest -q                           # 294 testes, sem chave e sem rede
 ```
 
@@ -64,8 +63,7 @@ O segundo comando corre o orquestrador de verdade (ERP, tools, autorização, es
 
 ```bash
 cp .env.example .env                       # preencher OPENAI_API_KEY
-uv run python scripts/build_index.py       # índice da política
-uv run python scripts/agentic.py init      # ERP de demonstração
+uv run python scripts/agentic.py init      # ERP de demonstração e índice da política
 uv run python scripts/run.py               # interface
 ```
 
@@ -232,6 +230,8 @@ As 8 falhas da `051d9b9` são todas diferenças de comportamento, não de API: q
 
 Com o modelo real, a única falha (uma repetição de `centro-de-custo-por-defeito`) foi o Investigador a fazer 9 chamadas a tools quando o limite é 8: a corrida escalou sem tocar no ERP. É variação do modelo, e o sistema falhou para o lado seguro. O limite é uma decisão deliberada (`step_limit` não é repetido, para um ciclo sem fim não consumir tentativas), com o custo de um pedido de rotina poder escalar por isso. Os casos de serviços ficaram fora da amostra real porque dependem de perguntas do modelo sobre âmbito e prazo (cláusula 3.5), que tornam o guião das intervenções humanas menos determinístico.
 
+Custo: as 24 corridas reais custaram cerca de 30 cêntimos, ou seja, à volta de 1 cêntimo por corrida. As corridas simuladas e a baseline não têm custo relevante.
+
 O relatório completo, caso a caso, está em `docs/casos-e-resultados.md` (gerado por `eval/report.py`).
 
 ## Limitações
@@ -264,4 +264,6 @@ tests/                   294 testes
 eval/                    casos de ponta a ponta, runner e relatório
 ```
 
+## Uso de assistentes de IA
 
+> A escrever pelo autor.
