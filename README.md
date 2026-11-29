@@ -266,4 +266,10 @@ eval/                    casos de ponta a ponta, runner e relatório
 
 ## Uso de assistentes de IA
 
-> A escrever pelo autor.
+Usei um assistente de IA (Claude, da Anthropic) ao longo de todo o projeto, como o curso permite. Foi usado para:
+
+- discutir o desenho (agentes, políticas, escalões, o que decide o código e o que decide o modelo);
+- escrever o código e os testes, passo a passo, em conjunto comigo;
+- redigir a proposta, este README e os casos de avaliação.
+
+As decisões e a validação foram minhas: o âmbito, o princípio "o modelo propõe, o Python decide", as regras de aprovação, os cenários de demonstração e a escolha do que ficava fora. Corri os testes e os cenários, tanto com modelos simulados como com o modelo real, e fui eu a encontrar problemas ao usar a interface (por exemplo, a alteração do centro de custo no ERP durante a espera por uma aprovação, que o sistema deixava passar). Uma revisão externa encontrou outras duas falhas, que corrigi e que ficaram como casos de regressão. O código que está no repositório foi lido, executado e é compreendido por mim, e o Curso 1, que serve de baseline, é um projeto meu anterior.
