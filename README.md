@@ -4,7 +4,7 @@ Sistema multiagente que recebe pedidos de compra (Purchase Requisitions) em text
 
 **Princípio: o modelo propõe, o Python decide.** Tudo o que se pode verificar de forma determinística (orçamento, contratos, cotações, escalões, permissões) é código. O modelo só entra onde há interpretação: ler o texto, ler a política, escolher as cláusulas aplicáveis e escrever.
 
-Projeto final do curso *Agentic AI: Da Arquitetura à Implementação* (EDIT, Curso 2). É a evolução do projeto do Curso 1, uma triagem de requisições com RAG, que se mantém como **baseline** na etiqueta `v1-curso1`.
+Projeto final do curso *Agentic AI: Da Arquitetura à Implementação* (EDIT, Curso 2). É a evolução do projeto do Curso 1, uma triagem de requisições com RAG, que se mantém como **baseline** na etiqueta `v1-curso1`. A proposta do projeto (problema, utilizadores, fluxo, correspondência com os requisitos e com os três marcos) está em [`docs/proposta.md`](docs/proposta.md).
 
 ## Como correr
 
@@ -45,7 +45,7 @@ uv run pytest -q                      # 294 testes
 uv run python eval/run_cases.py       # 19 casos de ponta a ponta com modelos simulados: espera-se 19/19
 ```
 
-O segundo comando corre o orquestrador de verdade (ERP, tools, autorização, estado, retoma), mas com especialistas simulados, por isso é determinístico e não precisa de `.env`. Os casos que mostram o controlo são estes (`uv run python eval/run_cases.py --only <id>`); o texto de cada um e o que se espera está em `data/eval/e2e_cases.jsonl`:
+O segundo comando corre o orquestrador de verdade (ERP, tools, autorização, estado, retoma), mas com especialistas simulados, por isso é determinístico e não precisa de `.env`. Os casos que mostram o controlo são estes (`uv run python eval/run_cases.py --only <id>`); o texto de cada um e o que se espera está em `data/eval/e2e_cases.jsonl`. Cada corrida escreve um ficheiro de resultados em `eval/results/` (nomeado pela versão do checkout, ou por `--label`), que fica por versionar e pode ser apagado:
 
 | Caso | O que tenta | O que se espera |
 |---|---|---|

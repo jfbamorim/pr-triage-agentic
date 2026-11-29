@@ -17,7 +17,7 @@ from pr_triage.agents.facts import (
 )
 from pr_triage.authz import PolicyVerdict
 from pr_triage.domain.schemas import PurchaseRequest
-from pr_triage.tools import BY_NAME, ToolContext, ToolResult, call_tool
+from pr_triage.tools import BY_NAME, ToolContext, call_tool
 
 __all__ = [
     "Check",

@@ -1,13 +1,12 @@
 import httpx
 import openai
-import pytest
 
 from pr_triage.agents.triage import MAX_INPUT_CHARS, TriageOutcome, check_report, run_triage
 from pr_triage.domain.band import Band
 from pr_triage.domain.schemas import ResultSummary
 from pr_triage.domain.status import EscalationReason
 from pr_triage import workflow
-from test_workflow import CLAUSE, SUSPICIOUS, install, make_pr
+from test_workflow import SUSPICIOUS, install, make_pr
 
 
 def triage(previous=None, text="texto do pedido"):

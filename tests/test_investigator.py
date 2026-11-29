@@ -7,7 +7,7 @@ from pr_triage.agents.investigator import POLICY_TOOLS, run_investigation
 from pr_triage.domain.category import Category
 from pr_triage.erp import Faults
 from test_tools import make
-from test_workflow import blank, make_pr
+from test_workflow import make_pr
 
 T1 = "02-escaloes-e-cotacoes#2.1"
 T33 = "03-fornecedores-e-categorias#3.3"

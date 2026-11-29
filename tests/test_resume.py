@@ -5,7 +5,7 @@ from pr_triage.erp.models import PrState
 from pr_triage.supervisor.orchestrator import Orchestrator, Specialists
 from pr_triage.supervisor.state import Move, RunStatus
 from pr_triage.supervisor.store import RunStore
-from test_orchestrator import ANA, NOW, Setup, approval, validation
+from test_orchestrator import NOW, Setup, approval, validation
 from test_tools import FakePolicy
 from datetime import timedelta
 

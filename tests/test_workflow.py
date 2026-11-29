@@ -1,4 +1,3 @@
-import pytest
 
 from pr_triage import workflow
 from pr_triage.domain.band import Band

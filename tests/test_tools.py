@@ -1,6 +1,5 @@
 from datetime import datetime, timedelta, timezone
 
-import pytest
 
 from pr_triage.authz import Action, HumanApproval
 from pr_triage.domain.schemas import Evidence
