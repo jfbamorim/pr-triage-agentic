@@ -96,6 +96,17 @@ def test_an_urgent_request_waits_for_the_department_head_justification(app):
     assert runtime.erp.get_pr(1).state.value == "approved"
 
 
+def test_simulated_quotes_register_distinct_suppliers_and_resume_the_run(app):
+    at, runtime = app
+    submit(at, "urgente")
+    next(b for b in at.button if b.label == "Simular cotações recebidas").click().run()
+    assert not at.exception
+    quotes = runtime.erp.get_quotes(1)
+    assert len(quotes) == 2 and len({q.supplier_id for q in quotes}) == 2
+    assert runtime.erp.get_pr(1).state.value == "open"
+    assert "Simulei a receção de cotações" in page(at)
+
+
 def test_a_request_without_budget_is_referred_to_management_control(app):
     at, runtime = app
     submit(at, "sem orcamento")

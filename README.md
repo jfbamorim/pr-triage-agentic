@@ -12,7 +12,7 @@ Projeto final do curso *Agentic AI: Da Arquitetura à Implementação* (EDIT, Cu
 uv sync
 cp .env.example .env                       # preencher OPENAI_API_KEY (a chave só existe aqui)
 uv run python scripts/agentic.py init      # ERP de demonstração (dados sintéticos) e índice da política (embeddings)
-uv run pytest -q                           # 295 testes, sem chave e sem rede
+uv run pytest -q                           # 296 testes, sem chave e sem rede
 ```
 
 Uma corrida (usa o modelo real e o servidor MCP, lançado automaticamente por stdio):
@@ -41,7 +41,7 @@ O servidor MCP também corre à parte (`uv run python -m pr_triage.toolserver --
 
 ```bash
 uv sync
-uv run pytest -q                      # 295 testes
+uv run pytest -q                      # 296 testes
 uv run python eval/run_cases.py       # 19 casos de ponta a ponta com modelos simulados: espera-se 19/19
 ```
 
@@ -180,7 +180,7 @@ Guarda uma só coisa, por requerente: o centro de custo que usou e viu aprovado,
 | Curso 1 | `v1-curso1` | Workflow de triagem com RAG, sem ERP, sem agentes e sem efeitos |
 | Marco 1 | `marco1-first-line` (231 testes) | Tools com autorização em código, Investigador, Comunicador, retoma com reconciliação, servidor MCP |
 | Marco 2 | `marco2-on-call` (250 testes) | Factos do ERP em código, memória por requerente com origem, validade e correção |
-| Marco 3 | `marco3-response-center` (295 testes) | Aprovações por papel, correção de pedidos registados, encaminhamento por falta de orçamento, verificação de todos os campos, perfis do MCP, interface em chat, avaliação comparada |
+| Marco 3 | `marco3-response-center` (296 testes) | Aprovações por papel, correção de pedidos registados, encaminhamento por falta de orçamento, verificação de todos os campos, perfis do MCP, interface em chat, avaliação comparada |
 
 As etiquetas `v2-agentes`, `v2-agentes-factos` e `v2-memoria` são pontos intermédios dentro destes marcos.
 
@@ -260,7 +260,7 @@ src/pr_triage/
   memory/                memória por requerente
 data/policies/           documentos de política (cláusulas com ids estáveis)
 docs/execucoes/          corridas reais usadas como evidência
-tests/                   295 testes
+tests/                   296 testes
 eval/                    casos de ponta a ponta, runner e relatório
 ```
 

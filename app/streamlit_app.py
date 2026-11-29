@@ -125,6 +125,19 @@ def run_pending(runtime, boxes) -> None:
         record_quote(runtime.erp, current, args["supplier_id"], args["amount"])
         say(run_id, "user", f"Registei uma cotação de {format_eur(args['amount'])} do fornecedor {args['supplier_name']}.")
         state = orchestrator.resume(run_id)
+    elif kind == "demo_quotes":
+        current = runtime.store.load(run_id)
+        inv = current.investigation
+        value = current.request.estimated_value_eur
+        taken = {q.supplier_id for q in runtime.erp.get_quotes(current.pr_id)}
+        free = [s for s in runtime.erp.list_suppliers() if s.approved and s.id not in taken]
+        sent = []
+        for i, supplier in enumerate(free[: inv.quotes_required - (inv.quotes_found or 0)]):
+            amount = round(value * (1 + 0.05 * i), 2)
+            record_quote(runtime.erp, current, supplier.id, amount)
+            sent.append(f"{supplier.name} ({format_eur(amount)})")
+        say(run_id, "user", "Simulei a receção de cotações: " + ", ".join(sent) + ".")
+        state = orchestrator.resume(run_id)
     elif kind == "justify":
         current = runtime.store.load(run_id)
         record_urgency_justification(runtime.erp, current, args["approver"], args["text"])
@@ -171,16 +184,18 @@ def sidebar(runtime) -> None:
 def quote_form(runtime, state) -> None:
     suppliers = [s for s in runtime.erp.list_suppliers() if s.approved]
     with st.chat_message("assistant", avatar=AVATARS["assistant"]):
-        st.markdown("Regista as cotações que recebeste:")
-        supplier = st.selectbox("Fornecedor", suppliers, key="quote_supplier", format_func=lambda s: f"{s.name}")
-        amount = st.number_input("Valor (€)", min_value=0.0, step=50.0, key="quote_amount")
-        st.button(
-            "Registar cotação e retomar",
-            disabled=amount <= 0,
-            on_click=queue,
-            args=("quote",),
-            kwargs={"supplier_id": supplier.id, "supplier_name": supplier.name, "amount": amount},
-        )
+        st.markdown("Faltam cotações. Em produção chegariam dos fornecedores; aqui podes simular a sua receção.")
+        st.button("Simular cotações recebidas", type="primary", on_click=queue, args=("demo_quotes",))
+        with st.expander("Avançado: registar uma cotação à mão"):
+            supplier = st.selectbox("Fornecedor", suppliers, key="quote_supplier", format_func=lambda s: f"{s.name}")
+            amount = st.number_input("Valor (€)", min_value=0.0, step=50.0, key="quote_amount")
+            st.button(
+                "Registar cotação e retomar",
+                disabled=amount <= 0,
+                on_click=queue,
+                args=("quote",),
+                kwargs={"supplier_id": supplier.id, "supplier_name": supplier.name, "amount": amount},
+            )
 
 
 def conversation(runtime, state) -> None:
@@ -263,7 +278,12 @@ def urgencies(runtime, email: str) -> None:
                 unsafe_allow_html=True,
             )
             st.caption("Cláusula 2.4: com urgência, basta uma cotação se a chefia justificar por escrito.")
-            text = st.text_area("Justificação", key=f"why-{state.run_id}", height=80)
+            text = st.text_area(
+                "Justificação",
+                value="Paragem iminente de um serviço crítico; não há tempo para pedir mais cotações.",
+                key=f"why-{state.run_id}",
+                height=80,
+            )
             st.button(
                 "Justificar urgência",
                 key=f"jf-{state.run_id}",
