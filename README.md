@@ -1,5 +1,7 @@
 # PR Triage Agentic
 
+[![tests](https://github.com/jfbamorim/pr-triage-agentic/actions/workflows/tests.yml/badge.svg)](https://github.com/jfbamorim/pr-triage-agentic/actions/workflows/tests.yml)
+
 Sistema multiagente que recebe pedidos de compra (Purchase Requisitions) em texto livre, investiga-os num ERP simulado, e aprova, rejeita, pergunta ou escala, com os efeitos verificados e as permissões aplicadas em código.
 
 **Princípio: o modelo propõe, o Python decide.** Tudo o que se pode verificar de forma determinística (orçamento, contratos, cotações, escalões, permissões) é código. O modelo só entra onde há interpretação: ler o texto, ler a política, escolher as cláusulas aplicáveis e escrever.
