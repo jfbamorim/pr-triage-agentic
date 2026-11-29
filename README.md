@@ -88,6 +88,26 @@ Pode escrever-se qualquer pedido na caixa de texto, por exemplo um texto de mani
 - Os aprovadores e o ERP são simulados.
 - Os resultados guardados da comparação estão em `docs/casos-e-resultados.md` e as corridas reais em `docs/execucoes/` e `eval/results/`.
 
+## Demonstração
+
+Quatro ecrãs da interface, com o modelo real e o servidor MCP, que mostram o fluxo e onde está cada decisão.
+
+**1. Aprovação automática.** Dois monitores por 600 €: abaixo de 1 000 € o agente decide sozinho. Os cartões no topo dizem quem fez o quê: o Supervisor fixou 7 dos 8 passos em código e deixou 1 ao modelo, o Investigador deu parecer "permite" com 6 de 6 verificações ok, e o efeito foi confirmado no ERP por uma leitura independente antes de o email seguir para o requerente.
+
+![Aprovação automática](docs/demo-aprovacao-automatica.png)
+
+**2. Cotações em falta.** Uma consultoria urgente de 2 000 €. O sistema pára e diz que faltam cotações (a política exige 2 de fornecedores distintos e há 0). "Simular cotações recebidas" regista duas, de fornecedores aprovados e diferentes, e o pedido segue: o agente envia o dossiê à chefia (João Ferreira) e fica à espera.
+
+![Cotações simuladas e dossiê para a chefia](docs/demo-cotacoes-simuladas.png)
+
+**3. A chefia decide.** O estado é "À espera de aprovação humana". Quem age como chefia vê o dossiê, com as cláusulas aplicáveis, e só então aprova ou rejeita. Até lá o agente não aprova nada, porque neste escalão a autorização para aprovar está dentro da tool e exige a aprovação da chefia.
+
+![Dossiê para a chefia, com Aprovar e Rejeitar](docs/demo-dossie-chefia.png)
+
+**4. Urgência com justificação.** Com uma só cotação, o sistema pede a justificação escrita da chefia (cláusula 2.4). Depois de registada, o pedido é investigado outra vez, segue para o dossiê, a chefia aprova, o efeito é verificado no ERP e o email ao requerente explica a decisão e cita a cláusula.
+
+![Urgência justificada e aprovada](docs/demo-urgencia-aprovada.png)
+
 ## Arquitetura
 
 ```mermaid
